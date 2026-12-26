@@ -19,7 +19,7 @@ with zipfile.ZipFile('/tmp/rhbuild/app.apk','a') as z:
 PY
 $BT/zipalign -f -p 4 /tmp/rhbuild/app.apk /tmp/rhbuild/aligned.apk
 mkdir -p dist
-$BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --out dist/Region-Hook-1.0-test.apk /tmp/rhbuild/aligned.apk
-$BT/apksigner verify dist/Region-Hook-1.0-test.apk
-sha256sum dist/Region-Hook-1.0-test.apk
-ls -lh dist/Region-Hook-1.0-test.apk
+$BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --out dist/debug.apk /tmp/rhbuild/aligned.apk
+$BT/apksigner verify dist/debug.apk
+sha256sum dist/debug.apk
+ls -lh dist/debug.apk

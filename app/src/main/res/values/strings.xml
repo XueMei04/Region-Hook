@@ -11,8 +11,8 @@
     <string name="region_count">250 regions</string>
     <string name="popular_regions">Popular</string>
     <string name="all_regions">All regions</string>
-    <string name="search_hint">Search country, ISO, carrier or MCC/MNC</string>
-    <string name="profile_row">%1$s %2$s %3$s\n%4$s · %5$s · %6$s</string>
+    <string name="search_hint">Searching</string>
+    <string name="profile_row">%1$s %2$s\n%3$s · %4$s · %5$s</string>
     <string name="apply_and_open">Apply &amp; restart TikTok</string>
     <string name="clear_and_restart">Clear region</string>
     <string name="module_active">●  Module loaded</string>

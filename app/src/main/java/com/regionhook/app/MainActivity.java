@@ -9,8 +9,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -31,6 +35,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -71,7 +76,8 @@ public final class MainActivity extends Activity {
     private RadioGroup profileGroup;
     private LinearLayout timeZoneRow;
     private TextView timeZoneValue;
-    private TextView heroFlag;
+    private ImageView heroFlag;
+    private final Map<String, Bitmap> flagCache = new HashMap<>();
     private TextView heroName;
     private TextView heroDetail;
     private TextView heroChip;
@@ -161,10 +167,17 @@ public final class MainActivity extends Activity {
         hero.setGravity(Gravity.CENTER_VERTICAL);
         hero.setPadding(dp(14), dp(14), dp(14), dp(14));
         hero.setBackground(rounded(Color.WHITE, 16));
-        heroFlag = text("", 34, TEXT_PRIMARY);
-        heroFlag.setGravity(Gravity.CENTER);
+        heroFlag = new ImageView(this);
+        heroFlag.setScaleType(ImageView.ScaleType.CENTER_CROP);
         heroFlag.setBackground(rounded(Color.rgb(245, 246, 248), 10));
-        hero.addView(heroFlag, new LinearLayout.LayoutParams(dp(72), dp(56)));
+        heroFlag.setClipToOutline(true);
+        heroFlag.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(10));
+            }
+        });
+        hero.addView(heroFlag, new LinearLayout.LayoutParams(dp(72), dp(54)));
         LinearLayout heroText = new LinearLayout(this);
         heroText.setOrientation(LinearLayout.VERTICAL);
         heroText.setPadding(dp(14), 0, dp(8), 0);
@@ -197,12 +210,12 @@ public final class MainActivity extends Activity {
         settings.setBackground(rounded(Color.WHITE, 12));
         enabledSwitch = settingSwitch(R.string.enable_override);
         enabledSwitch.setChecked(preferences.getBoolean(ConfigContract.KEY_ENABLED, true));
-        settings.addView(settingRow("\uD83C\uDF10", enabledSwitch), matchWrap());
+        settings.addView(settingRow(R.drawable.ic_globe, enabledSwitch), matchWrap());
         settings.addView(divider(), matchWrap());
         skipStartupLoginSwitch = settingSwitch(R.string.skip_startup_login);
         skipStartupLoginSwitch.setChecked(preferences.getBoolean(
                 ConfigContract.KEY_SKIP_STARTUP_LOGIN, true));
-        settings.addView(settingRow("\uD83D\uDC64", skipStartupLoginSwitch), matchWrap());
+        settings.addView(settingRow(R.drawable.ic_person, skipStartupLoginSwitch), matchWrap());
         settings.addView(divider(), matchWrap());
 
         timeZoneRow = new LinearLayout(this);
@@ -211,7 +224,7 @@ public final class MainActivity extends Activity {
         timeZoneRow.setPadding(dp(12), dp(6), dp(12), dp(6));
         timeZoneRow.setBackground(new RippleDrawable(
                 ColorStateList.valueOf(Color.argb(20, 0, 0, 0)), null, rounded(Color.WHITE, 12)));
-        timeZoneRow.addView(settingIcon("\uD83D\uDD50"));
+        timeZoneRow.addView(settingIcon(R.drawable.ic_clock));
         TextView timeZoneLabel = text(getString(R.string.time_zone_city), 14, TEXT_PRIMARY);
         timeZoneLabel.setPadding(dp(10), 0, 0, 0);
         timeZoneRow.addView(timeZoneLabel);
@@ -262,7 +275,9 @@ public final class MainActivity extends Activity {
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
         searchRow.setPadding(dp(12), 0, dp(8), 0);
         searchRow.setBackground(rounded(Color.WHITE, 14));
-        searchRow.addView(text("\uD83D\uDD0D", 15, TEXT_SECONDARY));
+        ImageView searchIcon = new ImageView(this);
+        searchIcon.setImageResource(R.drawable.ic_search);
+        searchRow.addView(searchIcon, new LinearLayout.LayoutParams(dp(22), dp(22)));
         searchRow.addView(searchInput, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams searchParams = matchWrap();
@@ -326,13 +341,13 @@ public final class MainActivity extends Activity {
             option.setId(View.generateViewId());
             option.setTag(profile.id);
             String label = getString(R.string.profile_row,
-                    profile.flagEmoji(), profile.displayName, profile.region,
+                    profile.displayName, profile.region,
                     profile.carrier, profile.mccMnc, profile.city);
             SpannableString styledLabel = new SpannableString(label);
             int detailStart = label.indexOf('\n') + 1;
             styledLabel.setSpan(new RelativeSizeSpan(0.85f), detailStart, label.length(), 0);
-            styledLabel.setSpan(new RelativeSizeSpan(1.25f), 0,
-                    Math.min(4, label.length()), 0);
+            option.setCompoundDrawables(flagDrawable(profile.id, dp(40), dp(30)), null, null, null);
+            option.setCompoundDrawablePadding(dp(10));
             option.setText(styledLabel);
             option.setTextColor(TEXT_PRIMARY);
             option.setTextSize(14);
@@ -376,10 +391,8 @@ public final class MainActivity extends Activity {
         actions.setBaselineAligned(false);
         actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setPadding(dp(6), dp(6), dp(6), dp(6));
-        GradientDrawable pillBackground = rounded(Color.argb(232, 255, 255, 255), 999);
-        pillBackground.setStroke(dp(1), Color.argb(70, 0, 0, 0));
-        actions.setBackground(pillBackground);
-        actions.setElevation(dp(10));
+        actions.setBackground(glass(999, false));
+        actions.setElevation(dp(12));
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         clearParams.setMarginEnd(dp(4));
@@ -499,27 +512,69 @@ public final class MainActivity extends Activity {
         return "Oceania";
     }
 
+    /** Liquid-glass surface: translucent gradient with a bright rim. */
+    private GradientDrawable glass(int radius, boolean accent) {
+        GradientDrawable drawable = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                accent
+                        ? new int[]{Color.argb(235, 255, 77, 109), Color.argb(235, 254, 44, 85)}
+                        : new int[]{Color.argb(190, 255, 255, 255), Color.argb(140, 255, 255, 255)});
+        drawable.setCornerRadius(dp(radius));
+        drawable.setStroke(Math.max(1, dp(1) / 2), accent
+                ? Color.argb(120, 255, 255, 255) : Color.argb(200, 255, 255, 255));
+        return drawable;
+    }
+
+    private Bitmap flagBitmap(String profileId) {
+        Bitmap cached = flagCache.get(profileId);
+        if (cached != null) {
+            return cached;
+        }
+        try (InputStream stream = getAssets().open(
+                "flags/" + profileId.toLowerCase(Locale.ROOT) + ".png")) {
+            Bitmap bitmap = BitmapFactory.decodeStream(stream);
+            if (bitmap != null) {
+                flagCache.put(profileId, bitmap);
+            }
+            return bitmap;
+        } catch (Exception exception) {
+            return null;
+        }
+    }
+
+    private Drawable flagDrawable(String profileId, int width, int height) {
+        Bitmap bitmap = flagBitmap(profileId);
+        if (bitmap == null) {
+            return null;
+        }
+        BitmapDrawable drawable = new BitmapDrawable(getResources(), bitmap);
+        drawable.setBounds(0, 0, width, height);
+        return drawable;
+    }
+
     private void styleFilterChips() {
         for (Button chip : filterChips) {
             boolean selected = chip.getText().toString().equals(activeFilter);
             chip.setTextColor(selected ? Color.WHITE : TEXT_PRIMARY);
-            chip.setBackground(rounded(selected ? ACCENT : Color.WHITE, 999));
+            chip.setBackground(glass(999, selected));
+            chip.setElevation(dp(4));
         }
     }
 
-    private TextView settingIcon(String glyph) {
-        TextView icon = text(glyph, 16, ACCENT);
-        icon.setGravity(Gravity.CENTER);
+    private ImageView settingIcon(int iconRes) {
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setPadding(dp(7), dp(7), dp(7), dp(7));
         icon.setBackground(rounded(Color.rgb(255, 241, 245), 10));
         icon.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(36)));
         return icon;
     }
 
-    private LinearLayout settingRow(String glyph, Switch control) {
+    private LinearLayout settingRow(int iconRes, Switch control) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(12), dp(4), dp(8), dp(4));
-        row.addView(settingIcon(glyph));
+        row.addView(settingIcon(iconRes));
         control.setPadding(dp(10), dp(6), dp(4), dp(6));
         row.addView(control, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -560,7 +615,7 @@ public final class MainActivity extends Activity {
         button.setAllCaps(false);
         button.setTextColor(primary ? Color.WHITE : TEXT_PRIMARY);
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        styleActionButton(button, primary ? ACCENT : Color.rgb(232, 234, 239));
+        styleActionButton(button, primary);
         return button;
     }
 
@@ -612,7 +667,7 @@ public final class MainActivity extends Activity {
         return background;
     }
 
-    private void styleActionButton(Button button, int color) {
+    private void styleActionButton(Button button, boolean primary) {
         button.setStateListAnimator(null);
         button.setElevation(0f);
         button.setTranslationZ(0f);
@@ -620,8 +675,8 @@ public final class MainActivity extends Activity {
         // Fully rounded pill inside the floating capsule. Height stays
         // WRAP_CONTENT with a minimum, so large fonts can still wrap.
         button.setBackground(new RippleDrawable(
-                ColorStateList.valueOf(Color.argb(28, 0, 0, 0)),
-                rounded(color, 999), null));
+                ColorStateList.valueOf(Color.argb(28, 255, 255, 255)),
+                glass(999, primary), null));
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setMinHeight(dp(52));
@@ -1159,14 +1214,16 @@ public final class MainActivity extends Activity {
                     + (pending ? "  \u25CF" : ""));
         }
         if (!enabledSwitch.isChecked()) {
-            heroFlag.setText("\uD83C\uDF10");
+            heroFlag.setImageResource(R.drawable.ic_globe);
+            heroFlag.setPadding(dp(14), dp(10), dp(14), dp(10));
             heroName.setText(R.string.follow_system);
             heroDetail.setText(R.string.follow_system_detail);
             return;
         }
         RegionProfile profile = getSelectedProfile();
         RegionTimeZone timeZone = getSelectedTimeZone(profile.id);
-        heroFlag.setText(profile.flagEmoji());
+        heroFlag.setPadding(0, 0, 0, 0);
+        heroFlag.setImageBitmap(flagBitmap(profile.id));
         heroName.setText(profile.displayName + "  " + profile.region);
         heroDetail.setText(profile.carrier + " \u00B7 " + profile.mccMnc
                 + " \u00B7 " + timeZone.displayName);

@@ -1,0 +1,57 @@
+package com.regionhook.app;
+
+public final class ConfigContract {
+    public static final String MODULE_PACKAGE = "com.regionhook.app";
+    public static final String VERIFIED_LATEST_TIKTOK_VERSION = "47.7.3";
+    public static final String SOURCE_URL =
+            "https://github.com/XueMei04/Region-Hook";
+    public static final String ISSUES_URL =
+            "https://github.com/XueMei04/Region-Hook/issues";
+    public static final String TARGET_MUSICAL_LY_PACKAGE = "com.zhiliaoapp.musically";
+    public static final String TARGET_TRILL_PACKAGE = "com.ss.android.ugc.trill";
+    public static final String PERMISSION_APPLY_PROFILE =
+            "com.regionhook.app.permission.APPLY_PROFILE";
+    public static final String[] TARGET_PACKAGES = {
+            TARGET_MUSICAL_LY_PACKAGE,
+            TARGET_TRILL_PACKAGE
+    };
+    public static final String PROVIDER_AUTHORITY = "com.regionhook.app.profiles";
+    public static final String PROFILE_URI = "content://" + PROVIDER_AUTHORITY + "/active";
+    public static final String PROVIDER_METHOD_GET_ACTIVE_PROFILE = "get_active_profile";
+    public static final String ACTION_PROFILE_CHANGED =
+            "com.regionhook.app.action.PROFILE_CHANGED";
+    public static final String ACTION_PROFILE_APPLIED =
+            "com.regionhook.app.action.PROFILE_APPLIED";
+    public static final String EXTRA_SYNC_TOKEN = "sync_token";
+    public static final String EXTRA_TARGET_PACKAGE = "target_package";
+
+    public static final String COLUMN_ENABLED = "enabled";
+    public static final String COLUMN_PROFILE_ID = "profile_id";
+    public static final String COLUMN_REGION = "region";
+    public static final String COLUMN_COUNTRY_ISO = "country_iso";
+    public static final String COLUMN_MCC_MNC = "mcc_mnc";
+    public static final String COLUMN_MCC = "mcc";
+    public static final String COLUMN_MNC = "mnc";
+    public static final String COLUMN_CARRIER = "carrier";
+    public static final String COLUMN_TIME_ZONE_ID = "time_zone_id";
+    public static final String COLUMN_SKIP_STARTUP_LOGIN = "skip_startup_login";
+
+    public static final String PREFERENCES = "region_config";
+    public static final String TARGET_PREFERENCES = "tiktok_region_hook_config";
+    public static final String KEY_ENABLED = "enabled";
+    public static final String KEY_PROFILE_ID = "profile_id";
+    public static final String KEY_TIME_ZONE_ID = "time_zone_id";
+    public static final String KEY_SKIP_STARTUP_LOGIN = "skip_startup_login";
+
+    private ConfigContract() {
+    }
+
+    public static boolean isTargetPackage(String packageName) {
+        for (String targetPackage : TARGET_PACKAGES) {
+            if (targetPackage.equals(packageName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

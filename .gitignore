@@ -1,0 +1,38 @@
+# Android Studio and Gradle
+.gradle/
+.idea/
+**/build/
+local.properties
+*.iml
+app/libs/META-INF/
+
+# Local release signing
+keystore.properties
+signing/
+*.jks
+*.keystore
+
+# Generated release artifacts
+dist/
+*.apk
+*.apks
+*.aab
+
+# Local design prototypes
+docs/prototypes/
+
+# Private research and device evidence
+device-pics/
+device-apks/
+analysis/
+.analysis/
+private/
+*.log
+*.hprof
+*.pcap
+*.pcapng
+*.har
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -29,6 +29,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -40,6 +41,9 @@ import android.widget.Toast;
 import android.widget.PopupMenu;
 
 import java.io.InputStream;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -67,8 +71,15 @@ public final class MainActivity extends Activity {
     private RadioGroup profileGroup;
     private LinearLayout timeZoneRow;
     private TextView timeZoneValue;
-    private TextView activeProfileView;
+    private TextView heroFlag;
+    private TextView heroName;
+    private TextView heroDetail;
+    private TextView heroChip;
+    private TextView heroDot;
     private TextView moduleStatusView;
+    private TextView emptyResultsView;
+    private String activeFilter = "All";
+    private final List<Button> filterChips = new ArrayList<>();
     private boolean restartInProgress;
     private Button applyButton;
     private Button clearButton;
@@ -146,23 +157,53 @@ public final class MainActivity extends Activity {
         // the screen starts directly with the saved/pending summary.
         moduleStatusView = text("", 13, TEXT_SECONDARY);
 
-        activeProfileView = text("", 14, TEXT_PRIMARY);
-        activeProfileView.setPadding(dp(12), dp(12), dp(12), dp(12));
-        activeProfileView.setBackground(rounded(Color.WHITE, 12));
-        LinearLayout.LayoutParams activeParams = matchWrap();
-        activeParams.bottomMargin = dp(8);
-        body.addView(activeProfileView, activeParams);
+        LinearLayout hero = new LinearLayout(this);
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        hero.setPadding(dp(14), dp(14), dp(14), dp(14));
+        hero.setBackground(rounded(Color.WHITE, 16));
+        heroFlag = text("", 34, TEXT_PRIMARY);
+        heroFlag.setGravity(Gravity.CENTER);
+        heroFlag.setBackground(rounded(Color.rgb(245, 246, 248), 10));
+        hero.addView(heroFlag, new LinearLayout.LayoutParams(dp(72), dp(56)));
+        LinearLayout heroText = new LinearLayout(this);
+        heroText.setOrientation(LinearLayout.VERTICAL);
+        heroText.setPadding(dp(14), 0, dp(8), 0);
+        heroName = text("", 20, TEXT_PRIMARY);
+        heroName.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        heroText.addView(heroName, matchWrap());
+        heroDetail = text("", 13, TEXT_SECONDARY);
+        heroText.addView(heroDetail, matchWrap());
+        hero.addView(heroText, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout heroState = new LinearLayout(this);
+        heroState.setOrientation(LinearLayout.VERTICAL);
+        heroState.setGravity(Gravity.END);
+        heroChip = text("", 12, Color.rgb(18, 128, 76));
+        heroChip.setPadding(dp(10), dp(4), dp(10), dp(4));
+        heroState.addView(heroChip, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        heroDot = text("\u25CF", 10, Color.rgb(52, 199, 89));
+        heroDot.setPadding(0, dp(6), dp(4), 0);
+        heroState.addView(heroDot, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        hero.addView(heroState, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams heroParams = matchWrap();
+        heroParams.bottomMargin = dp(8);
+        body.addView(hero, heroParams);
 
         LinearLayout settings = new LinearLayout(this);
         settings.setOrientation(LinearLayout.VERTICAL);
         settings.setBackground(rounded(Color.WHITE, 12));
         enabledSwitch = settingSwitch(R.string.enable_override);
         enabledSwitch.setChecked(preferences.getBoolean(ConfigContract.KEY_ENABLED, true));
-        settings.addView(enabledSwitch, matchWrap());
+        settings.addView(settingRow("\uD83C\uDF10", enabledSwitch), matchWrap());
+        settings.addView(divider(), matchWrap());
         skipStartupLoginSwitch = settingSwitch(R.string.skip_startup_login);
         skipStartupLoginSwitch.setChecked(preferences.getBoolean(
                 ConfigContract.KEY_SKIP_STARTUP_LOGIN, true));
-        settings.addView(skipStartupLoginSwitch, matchWrap());
+        settings.addView(settingRow("\uD83D\uDC64", skipStartupLoginSwitch), matchWrap());
+        settings.addView(divider(), matchWrap());
 
         timeZoneRow = new LinearLayout(this);
         timeZoneRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -170,7 +211,9 @@ public final class MainActivity extends Activity {
         timeZoneRow.setPadding(dp(12), dp(6), dp(12), dp(6));
         timeZoneRow.setBackground(new RippleDrawable(
                 ColorStateList.valueOf(Color.argb(20, 0, 0, 0)), null, rounded(Color.WHITE, 12)));
+        timeZoneRow.addView(settingIcon("\uD83D\uDD50"));
         TextView timeZoneLabel = text(getString(R.string.time_zone_city), 14, TEXT_PRIMARY);
+        timeZoneLabel.setPadding(dp(10), 0, 0, 0);
         timeZoneRow.addView(timeZoneLabel);
         timeZoneValue = text("", 13, TEXT_SECONDARY);
         timeZoneValue.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
@@ -214,9 +257,53 @@ public final class MainActivity extends Activity {
             public void afterTextChanged(Editable s) {
             }
         });
+        searchInput.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(dp(12), 0, dp(8), 0);
+        searchRow.setBackground(rounded(Color.WHITE, 14));
+        searchRow.addView(text("\uD83D\uDD0D", 15, TEXT_SECONDARY));
+        searchRow.addView(searchInput, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams searchParams = matchWrap();
         searchParams.bottomMargin = dp(8);
-        body.addView(searchInput, searchParams);
+        body.addView(searchRow, searchParams);
+
+        HorizontalScrollView chipScroll = new HorizontalScrollView(this);
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout chipRow = new LinearLayout(this);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        String[] filters = {"All", "Recent", "Asia", "Europe", "Americas", "Africa", "Oceania"};
+        for (String filter : filters) {
+            Button chip = new Button(this);
+            chip.setText(filter);
+            chip.setTextSize(13);
+            chip.setAllCaps(false);
+            chip.setMinHeight(dp(36));
+            chip.setMinimumHeight(dp(36));
+            chip.setPadding(dp(16), 0, dp(16), 0);
+            chip.setOnClickListener(view -> {
+                activeFilter = filter;
+                styleFilterChips();
+                filterRegions(searchInput.getText().toString());
+            });
+            LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            chipParams.setMarginEnd(dp(8));
+            chipRow.addView(chip, chipParams);
+            filterChips.add(chip);
+        }
+        chipScroll.addView(chipRow);
+        LinearLayout.LayoutParams chipScrollParams = matchWrap();
+        chipScrollParams.bottomMargin = dp(4);
+        body.addView(chipScroll, chipScrollParams);
+        styleFilterChips();
+
+        emptyResultsView = text("", 14, TEXT_SECONDARY);
+        emptyResultsView.setGravity(Gravity.CENTER);
+        emptyResultsView.setPadding(dp(16), dp(24), dp(16), dp(24));
+        emptyResultsView.setVisibility(View.GONE);
+        body.addView(emptyResultsView, matchWrap());
 
         profileGroup = new RadioGroup(this);
         profileGroup.setOrientation(RadioGroup.VERTICAL);
@@ -244,6 +331,8 @@ public final class MainActivity extends Activity {
             SpannableString styledLabel = new SpannableString(label);
             int detailStart = label.indexOf('\n') + 1;
             styledLabel.setSpan(new RelativeSizeSpan(0.85f), detailStart, label.length(), 0);
+            styledLabel.setSpan(new RelativeSizeSpan(1.25f), 0,
+                    Math.min(4, label.length()), 0);
             option.setText(styledLabel);
             option.setTextColor(TEXT_PRIMARY);
             option.setTextSize(14);
@@ -256,9 +345,11 @@ public final class MainActivity extends Activity {
             states.addState(new int[]{android.R.attr.state_checked}, selectedBackground);
             states.addState(new int[]{}, rounded(Color.WHITE, 12));
             option.setBackground(states);
-            option.setButtonTintList(new ColorStateList(
-                    new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
-                    new int[]{ACCENT, Color.rgb(142, 145, 151)}));
+            StateListDrawable buttonStates = new StateListDrawable();
+            buttonStates.addState(new int[]{android.R.attr.state_checked},
+                    getDrawable(R.drawable.ic_check_circle));
+            buttonStates.addState(new int[]{}, getDrawable(R.drawable.ic_circle_outline));
+            option.setButtonDrawable(buttonStates);
             RadioGroup.LayoutParams params = new RadioGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.bottomMargin = dp(6);
@@ -285,7 +376,7 @@ public final class MainActivity extends Activity {
         actions.setBaselineAligned(false);
         actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setPadding(dp(6), dp(6), dp(6), dp(6));
-        GradientDrawable pillBackground = rounded(Color.argb(242, 255, 255, 255), 999);
+        GradientDrawable pillBackground = rounded(Color.argb(232, 255, 255, 255), 999);
         pillBackground.setStroke(dp(1), Color.argb(70, 0, 0, 0));
         actions.setBackground(pillBackground);
         actions.setElevation(dp(10));
@@ -329,12 +420,13 @@ public final class MainActivity extends Activity {
             if (option == null) {
                 continue;
             }
-            boolean matches = needle.isEmpty()
+            boolean matches = (needle.isEmpty()
                     || profile.displayName.toLowerCase(Locale.ROOT).contains(needle)
                     || profile.id.toLowerCase(Locale.ROOT).contains(needle)
                     || profile.carrier.toLowerCase(Locale.ROOT).contains(needle)
                     || profile.mccMnc.contains(needle)
-                    || profile.city.toLowerCase(Locale.ROOT).contains(needle);
+                    || profile.city.toLowerCase(Locale.ROOT).contains(needle))
+                    && matchesFilter(profile);
             option.setVisibility(matches ? View.VISIBLE : View.GONE);
             if (matches && index < RegionProfile.popularCount()) {
                 popularVisible = true;
@@ -343,12 +435,106 @@ public final class MainActivity extends Activity {
                 allVisible = true;
             }
         }
+        boolean showLabels = "All".equals(activeFilter);
         if (popularLabel != null) {
-            popularLabel.setVisibility(popularVisible ? View.VISIBLE : View.GONE);
+            popularLabel.setVisibility(showLabels && popularVisible ? View.VISIBLE : View.GONE);
         }
         if (allRegionsLabel != null) {
-            allRegionsLabel.setVisibility(allVisible ? View.VISIBLE : View.GONE);
+            allRegionsLabel.setVisibility(showLabels && allVisible ? View.VISIBLE : View.GONE);
         }
+        if (emptyResultsView != null) {
+            boolean anyVisible = popularVisible || allVisible;
+            emptyResultsView.setVisibility(anyVisible ? View.GONE : View.VISIBLE);
+            emptyResultsView.setText(getString("Recent".equals(activeFilter) && needle.isEmpty()
+                    ? R.string.no_recent_regions : R.string.no_region_matches));
+        }
+    }
+
+    private boolean matchesFilter(RegionProfile profile) {
+        if ("All".equals(activeFilter)) {
+            return true;
+        }
+        if ("Recent".equals(activeFilter)) {
+            return recentProfileIds().contains(profile.id);
+        }
+        return activeFilter.equals(continentOf(profile));
+    }
+
+    private List<String> recentProfileIds() {
+        List<String> ids = new ArrayList<>();
+        String stored = preferences.getString("recent_profile_ids", "");
+        if (stored != null && !stored.isEmpty()) {
+            for (String id : stored.split(",")) {
+                if (!id.isEmpty()) {
+                    ids.add(id);
+                }
+            }
+        }
+        return ids;
+    }
+
+    private static String continentOf(RegionProfile profile) {
+        String zone = profile.timeZoneId;
+        if (zone.startsWith("Asia/") || zone.equals("Indian/Chagos")
+                || zone.equals("Indian/Maldives")) {
+            return "Asia";
+        }
+        if (zone.startsWith("Europe/") || zone.startsWith("Atlantic/Azores")
+                || zone.startsWith("Atlantic/Canary") || zone.startsWith("Atlantic/Faeroe")
+                || zone.startsWith("Atlantic/Faroe") || zone.startsWith("Atlantic/Madeira")
+                || zone.startsWith("Atlantic/Reykjavik") || zone.startsWith("Arctic/")) {
+            return "Europe";
+        }
+        if (zone.startsWith("America/") || zone.startsWith("US/")
+                || zone.startsWith("Canada/") || zone.startsWith("Mexico/")
+                || zone.startsWith("Brazil/") || zone.startsWith("Chile/")
+                || zone.startsWith("Pacific/Easter")) {
+            return "Americas";
+        }
+        if (zone.startsWith("Africa/") || zone.startsWith("Indian/")
+                || zone.startsWith("Atlantic/Cape_Verde")
+                || zone.startsWith("Atlantic/St_Helena")) {
+            return "Africa";
+        }
+        return "Oceania";
+    }
+
+    private void styleFilterChips() {
+        for (Button chip : filterChips) {
+            boolean selected = chip.getText().toString().equals(activeFilter);
+            chip.setTextColor(selected ? Color.WHITE : TEXT_PRIMARY);
+            chip.setBackground(rounded(selected ? ACCENT : Color.WHITE, 999));
+        }
+    }
+
+    private TextView settingIcon(String glyph) {
+        TextView icon = text(glyph, 16, ACCENT);
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackground(rounded(Color.rgb(255, 241, 245), 10));
+        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(36)));
+        return icon;
+    }
+
+    private LinearLayout settingRow(String glyph, Switch control) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(12), dp(4), dp(8), dp(4));
+        row.addView(settingIcon(glyph));
+        control.setPadding(dp(10), dp(6), dp(4), dp(6));
+        row.addView(control, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
+
+    private View divider() {
+        View line = new View(this);
+        line.setBackgroundColor(DIVIDER);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
+        params.setMarginStart(dp(58));
+        params.setMarginEnd(dp(12));
+        line.setLayoutParams(params);
+        return line;
     }
 
     private Switch settingSwitch(int labelRes) {
@@ -363,8 +549,7 @@ public final class MainActivity extends Activity {
         control.setThumbTintList(new ColorStateList(
                 new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
                 new int[]{ACCENT, Color.rgb(142, 145, 151)}));
-        control.setBackground(new RippleDrawable(
-                ColorStateList.valueOf(Color.argb(20, 0, 0, 0)), null, rounded(Color.WHITE, 12)));
+        control.setBackgroundColor(Color.TRANSPARENT);
         return control;
     }
 
@@ -658,7 +843,16 @@ public final class MainActivity extends Activity {
             return;
         }
         RegionProfile selected = getSelectedProfile();
+        List<String> recent = recentProfileIds();
+        recent.remove(selected.id);
+        recent.add(0, selected.id);
+        while (recent.size() > 8) {
+            recent.remove(recent.size() - 1);
+        }
         boolean saved = preferences.edit()
+                .putString("recent_profile_ids",
+                        enabledSwitch.isChecked() ? String.join(",", recent)
+                                : preferences.getString("recent_profile_ids", ""))
                 .putBoolean(ConfigContract.KEY_ENABLED, enabledSwitch.isChecked())
                 .putString(ConfigContract.KEY_PROFILE_ID, selected.id)
                 .putString(ConfigContract.KEY_TIME_ZONE_ID, selected.timeZoneId)
@@ -933,6 +1127,9 @@ public final class MainActivity extends Activity {
         applyButton.setAlpha(editable ? 1f : 0.4f);
         clearButton.setAlpha(editable ? 1f : 0.4f);
         boolean active = ModuleStatus.isActive();
+        if (heroDot != null) {
+            heroDot.setTextColor(active ? Color.rgb(52, 199, 89) : Color.rgb(255, 59, 48));
+        }
         moduleStatusView.setText(active ? R.string.module_active : R.string.module_inactive);
         moduleStatusView.setTextColor(active
                 ? Color.rgb(18, 128, 76) : Color.rgb(180, 35, 24));
@@ -951,20 +1148,42 @@ public final class MainActivity extends Activity {
                 || skipStartupLoginSwitch.isChecked()
                 != preferences.getBoolean(ConfigContract.KEY_SKIP_STARTUP_LOGIN, true);
         String state = getString(pending ? R.string.config_pending : R.string.config_saved);
+        if (heroChip != null) {
+            heroChip.setText((pending ? "\u25CF " : "\u2713 ") + state);
+            heroChip.setTextColor(pending ? Color.rgb(180, 83, 9) : Color.rgb(18, 128, 76));
+            heroChip.setBackground(rounded(pending
+                    ? Color.rgb(255, 244, 229) : Color.rgb(235, 248, 240), 999));
+        }
+        if (applyButton != null) {
+            applyButton.setText(getString(R.string.apply_and_open)
+                    + (pending ? "  \u25CF" : ""));
+        }
         if (!enabledSwitch.isChecked()) {
-            activeProfileView.setText(getString(R.string.active_follow_system, state));
+            heroFlag.setText("\uD83C\uDF10");
+            heroName.setText(R.string.follow_system);
+            heroDetail.setText(R.string.follow_system_detail);
             return;
         }
         RegionProfile profile = getSelectedProfile();
         RegionTimeZone timeZone = getSelectedTimeZone(profile.id);
-        activeProfileView.setText(getString(R.string.active_profile, state,
-                profile.displayName, profile.region, timeZone.displayName));
+        heroFlag.setText(profile.flagEmoji());
+        heroName.setText(profile.displayName + "  " + profile.region);
+        heroDetail.setText(profile.carrier + " \u00B7 " + profile.mccMnc
+                + " \u00B7 " + timeZone.displayName);
     }
 
     private void updateTimeZoneOptions() {
         RegionProfile profile = getSelectedBaseProfile();
         RegionTimeZone selected = getSelectedTimeZone(profile.id);
-        timeZoneValue.setText(getString(R.string.time_zone_value, selected.displayName));
+        String localTime;
+        try {
+            localTime = ZonedDateTime.now(ZoneId.of(selected.timeZoneId))
+                    .format(DateTimeFormatter.ofPattern("HH:mm"));
+        } catch (RuntimeException exception) {
+            localTime = "";
+        }
+        timeZoneValue.setText(selected.displayName
+                + (localTime.isEmpty() ? "" : " \u00B7 " + localTime) + "  \u203A");
         timeZoneRow.setContentDescription(getString(R.string.time_zone_city)
                 + "，" + selected.displayName);
     }

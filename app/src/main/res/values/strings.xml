@@ -42,4 +42,8 @@
     <string name="about_external_failed">No app found to open this link</string>
     <string name="about_back">Back to settings</string>
     <string name="about_accessibility">Open About menu</string>
+    <string name="follow_system">Follow system</string>
+    <string name="follow_system_detail">Real SIM and system region</string>
+    <string name="no_recent_regions">No recent regions yet. Apply a region and it will show up here.</string>
+    <string name="no_region_matches">No regions match your search.</string>
 </resources>

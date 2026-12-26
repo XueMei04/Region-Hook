@@ -135,39 +135,21 @@ public final class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BACKGROUND);
 
-        LinearLayout toolbar = new LinearLayout(this);
-        toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        toolbar.setPadding(dp(16), dp(8), dp(12), dp(8));
-        LinearLayout heading = new LinearLayout(this);
-        heading.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(getString(R.string.title), 24, TEXT_PRIMARY);
-        title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        heading.addView(title, matchWrap());
-        TextView subtitle = text(getString(R.string.subtitle), 13, TEXT_SECONDARY);
-        heading.addView(subtitle, matchWrap());
-        toolbar.addView(heading, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        ImageButton aboutButton = iconButton(R.drawable.ic_more_vertical, R.string.about_accessibility);
-        aboutButton.setOnClickListener(this::showAboutMenu);
-        toolbar.addView(aboutButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        root.addView(toolbar, matchWrap());
-
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         // Extra bottom padding lets the last region scroll clear of the
         // floating pill action bar that overlays the list.
-        body.setPadding(dp(12), 0, dp(12), dp(112));
+        body.setPadding(dp(12), dp(12), dp(12), dp(112));
+        // Module status is tracked for read-only mode but not shown;
+        // the screen starts directly with the saved/pending summary.
         moduleStatusView = text("", 13, TEXT_SECONDARY);
-        moduleStatusView.setPadding(dp(12), dp(8), dp(12), dp(8));
-        body.addView(moduleStatusView, matchWrap());
 
         activeProfileView = text("", 14, TEXT_PRIMARY);
         activeProfileView.setPadding(dp(12), dp(12), dp(12), dp(12));
         activeProfileView.setBackground(rounded(Color.WHITE, 12));
         LinearLayout.LayoutParams activeParams = matchWrap();
-        activeParams.topMargin = dp(8);
         activeParams.bottomMargin = dp(8);
         body.addView(activeProfileView, activeParams);
 

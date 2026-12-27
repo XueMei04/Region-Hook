@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Region Hook</string>
+    <string name="title">Region Hook</string>
+    <string name="subtitle">250 regions · SIM, carrier &amp; time zone</string>
+    <string name="enable_override">Region override</string>
+    <string name="skip_startup_login">Skip startup login prompt</string>
+    <string name="time_zone_city">City / time zone</string>
+    <string name="time_zone_picker_title">%1$s · City / time zone</string>
+    <string name="region_presets">Choose region</string>
+    <string name="region_count">250 regions</string>
+    <string name="popular_regions">Popular</string>
+    <string name="all_regions">All regions</string>
+    <string name="search_hint">Searching</string>
+    <string name="profile_row">%1$s %2$s\n%3$s · %4$s · %5$s</string>
+    <string name="apply_and_open">Apply &amp; restart TikTok</string>
+    <string name="clear_and_restart">Clear region</string>
+    <string name="module_active">●  Module loaded</string>
+    <string name="module_inactive">Module not detected (read-only)\nSettings cannot be changed or applied. Enable the module in LSPosed, select TikTok in its scope, then reopen this app.\nIf you disabled the module manually, force-stop and reopen TikTok so the previous region override stops.</string>
+    <string name="config_pending">Pending</string>
+    <string name="config_saved">Saved</string>
+    <string name="active_profile">%1$s · %2$s %3$s · %4$s</string>
+    <string name="active_follow_system">%1$s · Follow system</string>
+    <string name="time_zone_value">%1$s  ›</string>
+    <string name="tiktok_not_installed">TikTok is not installed</string>
+    <string name="save_failed">Could not save settings</string>
+    <string name="config_sync_failed">Could not sync settings. Check Root and the LSPosed scope</string>
+    <string name="force_stop_failed">Could not restart TikTok. Grant Root permission</string>
+    <string name="about_menu">About</string>
+    <string name="about_title">About</string>
+    <string name="about_module_name">Region Hook</string>
+    <string name="about_module_version">Module version %1$s</string>
+    <string name="about_compatibility">Compatibility</string>
+    <string name="about_latest_tiktok">Latest verified TikTok version</string>
+    <string name="about_verification_scope">Feed, comments, profiles, region switching and continuous playback were tested. Phone-number prefixes, foreign-SIM recovery and the full interaction matrix were not fully verified; older-version notes come from historical releases.</string>
+    <string name="about_target_packages">Target packages: %1$s, %2$s</string>
+    <string name="about_project">Project</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_summary">GitHub project page</string>
+    <string name="about_feedback">Feedback</string>
+    <string name="about_feedback_summary">Report an issue or compatibility feedback</string>
+    <string name="about_external_failed">No app found to open this link</string>
+    <string name="about_back">Back to settings</string>
+    <string name="about_accessibility">Open About menu</string>
+    <string name="follow_system">Follow system</string>
+    <string name="follow_system_detail">Real SIM and system region</string>
+    <string name="no_recent_regions">No recent regions yet. Apply a region and it will show up here.</string>
+    <string name="no_region_matches">No regions match your search.</string>
+    <string name="patch_app_name" translatable="false">Region Hook</string>
+    <string name="patch_module_description">Customize your feed, playback and downloads. Open TikTok → Profile → ☰ → Mod settings.</string>
+</resources>

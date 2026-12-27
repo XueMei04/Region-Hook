@@ -1,0 +1,51 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build integration liquid glass module
+        run: ./gradlew :integration-liquid-glass:module:assembleRootDebug :integration-liquid-glass:liquidglass:assembleDebug -x lint
+      - name: Package glass from source build
+        run: |
+          APK=$(find integration-liquid-glass/module/build -name "*.apk" | head -1)
+          echo "glass apk: $APK"
+          rm -rf /tmp/glass && mkdir -p /tmp/glass && unzip -q "$APK" -d /tmp/glass
+          rm -f app/vendor/liquidglass/classes*.dex
+          i=2
+          for d in $(ls /tmp/glass/classes*.dex | sort -V); do cp "$d" "app/vendor/liquidglass/classes$i.dex"; i=$((i+1)); done
+          rm -rf app/vendor/liquidglass/assets app/vendor/liquidglass/lib
+          cp -r /tmp/glass/assets app/vendor/liquidglass/assets 2>/dev/null || true
+          rm -f app/vendor/liquidglass/assets/xposed_init
+          cp -r /tmp/glass/lib app/vendor/liquidglass/lib 2>/dev/null || true
+          ls -lh app/vendor/liquidglass/
+      - name: Package liquidglass AAR
+        run: |
+          AAR=$(find integration-liquid-glass/liquidglass/build -name "*.aar" | head -1)
+          echo "liquidglass aar: $AAR"
+          rm -rf /tmp/lg && mkdir -p /tmp/lg && unzip -q "$AAR" -d /tmp/lg
+          cp /tmp/lg/classes.jar app/vendor/liquidglass.jar
+          rm -rf app/vendor/liquidglass/lib && mkdir -p app/vendor/liquidglass/lib
+          cp -r /tmp/lg/jni/* app/vendor/liquidglass/lib/ 2>/dev/null || true
+          curl -fsSL --retry 3 -o /tmp/kotlin-stdlib.jar https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.jar
+          ls -lh app/vendor/liquidglass.jar /tmp/kotlin-stdlib.jar
+      - name: Build Region Hook test APK
+        env:
+          REGIONHOOK_KEYSTORE_B64: ${{ secrets.REGIONHOOK_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          echo "$REGIONHOOK_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          ./tools/build-test-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: dist/debug.apk

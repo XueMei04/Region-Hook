@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+
+        <!-- Embedded in TikTok via LSPatch: no standalone launcher icon or exported ContentProvider -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            tools:node="replace">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+
+        <provider
+            android:name=".PrefsProvider"
+            android:authorities="com.regionhook.app.liquidglass.prefs"
+            tools:node="remove" />
+
+    </application>
+
+</manifest>

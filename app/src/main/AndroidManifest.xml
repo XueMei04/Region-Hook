@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <permission
+        android:name="com.regionhook.app.permission.APPLY_PROFILE"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="com.regionhook.app.permission.APPLY_PROFILE" />
+
+    <queries>
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:hasCode="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RegionHook">
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="Region Hook: region, carrier and SIM override plus TikTok patches. Patch settings: TikTok → Profile → Mod settings." />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+        <!-- No UI at all: plain module APK, all settings inside TikTok. -->
+
+        <!-- LSPosed settings button for the merged patch: opens Mod settings inside TikTok. -->
+        <activity
+            android:name="com.regionhook.app.patch.OpenInTikTok"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+            </intent-filter>
+        </activity>
+
+        <!-- Liquid Glass config, answered from the iOS 27 look toggle. -->
+        <provider
+            android:name="com.regionhook.app.patch.LiquidGlassProvider"
+            android:authorities="com.regionhook.app.liquidglass.prefs"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+
+        <provider
+            android:name=".ProfileProvider"
+            android:authorities="com.regionhook.app.profiles"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+    </application>
+</manifest>

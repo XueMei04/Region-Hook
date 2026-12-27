@@ -468,7 +468,6 @@ class MainHook : IXposedHookLoadPackage {
 
         installSurfaceControlHooks()
         installAppWindowFocusHooks()
-        SettingsHook.install(lpparam)
         ProfileSplitHook.install(lpparam)
 
         val mainActivityClass = try {
